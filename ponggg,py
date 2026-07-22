@@ -1,0 +1,126 @@
+import turtle as t
+
+# Skor pemain
+playerAscore = 0
+playerBscore = 0
+
+# Membuat window
+window = t.Screen()
+window.title("The Pong Game")
+window.bgcolor("green")
+window.setup(width=800, height=600)
+window.tracer(0)
+
+# Left paddle
+leftpaddle = t.Turtle()
+leftpaddle.speed(0)
+leftpaddle.shape("square")
+leftpaddle.color("white")
+leftpaddle.shapesize(stretch_wid=5, stretch_len=1)
+leftpaddle.penup()
+leftpaddle.goto(-350, 0)
+
+# Right paddle
+rightpaddle = t.Turtle()
+rightpaddle.speed(0)
+rightpaddle.shape("square")
+rightpaddle.color("white")
+rightpaddle.shapesize(stretch_wid=5, stretch_len=1)
+rightpaddle.penup()
+rightpaddle.goto(350, 0)
+
+# Ball
+ball = t.Turtle()
+ball.speed(0)
+ball.shape("circle")
+ball.color("red")
+ball.penup()
+ball.goto(0, 0)
+ballxdirection = 0.2
+ballydirection = 0.2
+
+# Pen score
+pen = t.Turtle()
+pen.speed(0)
+pen.color("blue")
+pen.penup()
+pen.hideturtle()
+pen.goto(0, 260)
+pen.write("Player A: 0   Player B: 0", align="center", font=("Arial", 24, "normal"))
+
+# Gerak paddle kiri
+def leftpaddleup():
+    y = leftpaddle.ycor()
+    y += 40
+    leftpaddle.sety(y)
+
+def leftpaddledown():
+    y = leftpaddle.ycor()
+    y -= 40
+    leftpaddle.sety(y)
+
+# Gerak paddle kanan
+def rightpaddleup():
+    y = rightpaddle.ycor()
+    y += 40
+    rightpaddle.sety(y)
+
+def rightpaddledown():
+    y = rightpaddle.ycor()
+    y -= 40
+    rightpaddle.sety(y)
+
+# Assign keys
+window.listen()
+window.onkeypress(leftpaddleup, "w")
+window.onkeypress(leftpaddledown, "s")
+window.onkeypress(rightpaddleup, "Up")
+window.onkeypress(rightpaddledown, "Down")
+
+# Game Loop
+while True:
+    window.update()
+
+    # Bola bergerak
+    ball.setx(ball.xcor() + ballxdirection)
+    ball.sety(ball.ycor() + ballydirection)
+
+    # Bounce atas
+    if ball.ycor() > 290:
+        ball.sety(290)
+        ballydirection *= -1
+
+    # Bounce bawah
+    if ball.ycor() < -290:
+        ball.sety(-290)
+        ballydirection *= -1
+
+    # Lewat kanan → Player A skor
+    if ball.xcor() > 390:
+        ball.goto(0, 0)
+        ballxdirection *= -1
+        playerAscore += 1
+        pen.clear()
+        pen.write("Player A: {}   Player B: {}".format(playerAscore, playerBscore),
+                  align="center", font=("Arial", 24, "normal"))
+
+    # Lewat kiri → Player B skor
+    if ball.xcor() < -390:
+        ball.goto(0, 0)
+        ballxdirection *= -1
+        playerBscore += 1
+        pen.clear()
+        pen.write("Player A: {}   Player B: {}".format(playerAscore, playerBscore),
+                  align="center", font=("Arial", 24, "normal"))
+
+    # Tabrakan dengan paddle kanan
+    if (340 < ball.xcor() < 350) and \
+       (rightpaddle.ycor() - 50 < ball.ycor() < rightpaddle.ycor() + 50):
+        ball.setx(340)
+        ballxdirection *= -1
+
+    # Tabrakan dengan paddle kiri
+    if (-350 < ball.xcor() < -340) and \
+       (leftpaddle.ycor() - 50 < ball.ycor() < leftpaddle.ycor() + 50):
+        ball.setx(-340)
+        ballxdirection *= -1
